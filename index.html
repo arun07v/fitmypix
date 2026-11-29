@@ -1155,4 +1155,638 @@
             name: file.name || 'image.jpg',
             mimeType: file.type || 'image/jpeg',
             origSize: file.size || 0,
-            origWidth: img.natural
+            origWidth: img.naturalWidth || 1,
+            origHeight: img.naturalHeight || 1,
+            origUrl: objectUrl,
+            thumbDataUrl,
+            status: 'queued',
+            processedBlob: null,
+            processedUrl: null,
+            processedSize: 0,
+            processedWidth: 0,
+            processedHeight: 0,
+            outputName: ''
+          });
+        };
+
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          resolve(null);
+        };
+
+        img.src = objectUrl;
+      });
+    }
+
+    async function handleIncomingFiles(fileList) {
+      if (state.isProcessing) {
+        showToast('Wait for the current batch to finish before adding more files.', 'info');
+        return;
+      }
+
+      const rawFiles = Array.from(fileList || []).filter((f) => {
+        if (!f) return false;
+        if (f.type && f.type.startsWith('image/')) return true;
+        return /\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name || '');
+      });
+
+      if (!rawFiles.length) {
+        showToast('No supported image files found (JPG, PNG, WebP, GIF, BMP).', 'error');
+        return;
+      }
+
+      const projectedTotal = state.images.length + rawFiles.length;
+      if (projectedTotal >= PERFORMANCE_LIMITS.warnBatchCount) {
+        showToast(`Large batch (${projectedTotal} images): thumbnails beyond ${PERFORMANCE_LIMITS.maxFullPreviewThumbnails} use compact cards for smooth performance.`, 'info');
+      }
+
+      const loaded = [];
+      for (const file of rawFiles) {
+        const item = await loadFileAsImageItem(file);
+        if (item) loaded.push(item);
+      }
+
+      if (!loaded.length) {
+        showToast('Could not decode the selected image files.', 'error');
+        return;
+      }
+
+      state.images.push(...loaded);
+      invalidateProcessedResults(false);
+      renderQueue();
+      showToast(`Added ${loaded.length} image${loaded.length === 1 ? '' : 's'} to queue.`, 'success');
+    }
+
+    async function generateSampleImages() {
+      const specs = [
+        { name: 'sample-product-square.png', w: 1200, h: 1200, c1: '#4F46E5', c2: '#06B6D4', label: 'SQUARE 1200×1200' },
+        { name: 'sample-landscape-banner.png', w: 1600, h: 900, c1: '#059669', c2: '#10B981', label: 'LANDSCAPE 1600×900' },
+        { name: 'sample-portrait-story.png', w: 900, h: 1400, c1: '#D97706', c2: '#F59E0B', label: 'PORTRAIT 900×1400' },
+        { name: 'sample-wide-photo.png', w: 1440, h: 960, c1: '#7C3AED', c2: '#EC4899', label: 'PHOTO 1440×960' }
+      ];
+
+      const files = [];
+      for (const s of specs) {
+        const canvas = document.createElement('canvas');
+        canvas.width = s.w;
+        canvas.height = s.h;
+        const ctx = canvas.getContext('2d');
+
+        const grad = ctx.createLinearGradient(0, 0, s.w, s.h);
+        grad.addColorStop(0, s.c1);
+        grad.addColorStop(1, s.c2);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, s.w, s.h);
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        ctx.lineWidth = Math.max(4, Math.round(Math.min(s.w, s.h) * 0.015));
+        const pad = Math.round(Math.min(s.w, s.h) * 0.08);
+        ctx.strokeRect(pad, pad, s.w - pad * 2, s.h - pad * 2);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = `800 ${Math.round(Math.min(s.w, s.h) * 0.065)}px Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('FitMyPix Sample', s.w / 2, s.h / 2 - 24);
+
+        ctx.font = `600 ${Math.round(Math.min(s.w, s.h) * 0.035)}px Inter, sans-serif`;
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.fillText(s.label, s.w / 2, s.h / 2 + 28);
+
+        const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+        if (blob) {
+          files.push(new File([blob], s.name, { type: 'image/png' }));
+        }
+      }
+
+      await handleIncomingFiles(files);
+    }
+
+    function clearAllImages() {
+      if (state.isProcessing) return;
+      for (const item of state.images) {
+        if (item.origUrl) URL.revokeObjectURL(item.origUrl);
+        if (item.processedUrl) URL.revokeObjectURL(item.processedUrl);
+      }
+      state.images = [];
+      state.lastZipBlob = null;
+      state.modalImageId = null;
+      el.fileInput.value = '';
+      el.folderInput.value = '';
+      el.zipStatusBox.classList.add('hidden');
+      el.downloadZipBtn.disabled = true;
+      renderQueue();
+      showToast('Cleared image queue.', 'info');
+    }
+
+    function removeImageById(id) {
+      if (state.isProcessing) return;
+      const idx = state.images.findIndex((x) => x.id === id);
+      if (idx === -1) return;
+      const [removed] = state.images.splice(idx, 1);
+      if (removed.origUrl) URL.revokeObjectURL(removed.origUrl);
+      if (removed.processedUrl) URL.revokeObjectURL(removed.processedUrl);
+      invalidateProcessedResults(false);
+      renderQueue();
+    }
+
+    function renderQueue() {
+      const hasItems = state.images.length > 0;
+      el.emptyQueueState.classList.toggle('hidden', hasItems);
+      el.queueStatsBar.classList.toggle('hidden', !hasItems);
+      el.processAllBtn.disabled = !hasItems || state.isProcessing;
+
+      if (!hasItems) {
+        el.imageGrid.innerHTML = '';
+        el.statFileCount.textContent = '0';
+        el.statOriginalSize.textContent = '0 KB';
+        el.statProcessedWrapper.classList.add('hidden');
+        el.downloadZipBtn.disabled = true;
+        return;
+      }
+
+      let origTotal = 0;
+      let procTotal = 0;
+      let doneCount = 0;
+
+      for (const item of state.images) {
+        origTotal += item.origSize || 0;
+        if (item.status === 'done' && item.processedBlob) {
+          procTotal += item.processedSize || item.processedBlob.size || 0;
+          doneCount += 1;
+        }
+      }
+
+      el.statFileCount.textContent = String(state.images.length);
+      el.statOriginalSize.textContent = formatBytes(origTotal);
+
+      if (doneCount > 0) {
+        el.statProcessedWrapper.classList.remove('hidden');
+        el.statProcessedSize.textContent = formatBytes(procTotal);
+        if (origTotal > 0) {
+          const diffPct = Math.round(((origTotal - procTotal) / origTotal) * 100);
+          if (diffPct > 0) {
+            el.statSavingsBadge.textContent = `-${diffPct}% size`;
+            el.statSavingsBadge.className = 'px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/80';
+          } else if (diffPct < 0) {
+            el.statSavingsBadge.textContent = `+${Math.abs(diffPct)}% size`;
+            el.statSavingsBadge.className = 'px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/80 dark:text-amber-300 border border-amber-200 dark:border-amber-800/80';
+          } else {
+            el.statSavingsBadge.textContent = '0% change';
+            el.statSavingsBadge.className = 'px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 dark:bg-[#192232] dark:text-[#CBD5E1] border border-slate-200 dark:border-[#263349]';
+          }
+        }
+      } else {
+        el.statProcessedWrapper.classList.add('hidden');
+      }
+
+      const allDone = doneCount === state.images.length && state.images.length > 0;
+      el.downloadZipBtn.disabled = !allDone || state.isProcessing;
+      el.zipBtnLabel.textContent = allDone
+        ? `Download All as ZIP (${doneCount} files)`
+        : 'Download All as ZIP (.zip)';
+
+      const useCompactCards = state.images.length > PERFORMANCE_LIMITS.maxFullPreviewThumbnails;
+
+      el.imageGrid.innerHTML = state.images.map((item) => {
+        const previewSrc = (item.status === 'done' && item.processedUrl)
+          ? item.processedUrl
+          : (item.thumbDataUrl || item.origUrl);
+
+        let badgeHtml = '';
+        if (item.status === 'done') {
+          badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/90 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/80">Fitted</span>`;
+        } else if (item.status === 'stale') {
+          badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/90 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/80">Settings Changed</span>`;
+        } else if (item.status === 'error') {
+          badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 dark:bg-rose-950/90 dark:text-rose-300 border border-rose-200/80 dark:border-rose-800/80">Error</span>`;
+        } else {
+          badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 dark:bg-[#192232] dark:text-[#CBD5E1] border border-slate-200 dark:border-[#263349]">Queued</span>`;
+        }
+
+        const metaLine = item.status === 'done'
+          ? `${item.origWidth}×${item.origHeight} → ${item.processedWidth}×${item.processedHeight} • ${formatBytes(item.origSize)} → ${formatBytes(item.processedSize)}`
+          : `${item.origWidth}×${item.origHeight} • ${formatBytes(item.origSize)}`;
+
+        const thumbSection = useCompactCards
+          ? `<div class="h-14 px-3.5 bg-slate-50 dark:bg-[#192232] border-b border-slate-100 dark:border-[#263349] flex items-center justify-between text-xs text-slate-500 dark:text-[#94A3B8]">
+               <span class="font-mono">${item.origWidth}×${item.origHeight}</span>
+               <span>Compact Card Mode</span>
+             </div>`
+          : `<div class="relative aspect-square bg-slate-100 dark:bg-[#0B0F17] checkerboard-bg overflow-hidden flex items-center justify-center border-b border-slate-100 dark:border-[#263349]">
+               <img src="${escapeHtml(previewSrc)}" alt="${escapeHtml(item.name)}" loading="lazy" class="w-full h-full object-contain p-2" />
+               <button type="button" data-action="preview" data-id="${escapeHtml(item.id)}" title="Compare Original vs Output" class="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-slate-900/80 hover:bg-slate-900 text-white text-[11px] font-semibold backdrop-blur-xs transition">
+                 Compare
+               </button>
+             </div>`;
+
+        const singleDownloadBtn = item.status === 'done' && item.processedBlob
+          ? `<button type="button" data-action="download-one" data-id="${escapeHtml(item.id)}" class="px-2.5 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 dark:bg-indigo-950/80 dark:hover:bg-indigo-900/80 text-brand-700 dark:text-indigo-200 text-xs font-semibold border border-brand-200/80 dark:border-indigo-800/80 transition">
+               Download
+             </button>`
+          : `<button type="button" data-action="process-one" data-id="${escapeHtml(item.id)}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#192232] dark:hover:bg-[#222F45] text-slate-700 dark:text-[#CBD5E1] text-xs font-semibold border border-slate-200 dark:border-[#263349] transition">
+               Fit Image
+             </button>`;
+
+        return `
+          <article class="bg-white dark:bg-[#131A26] rounded-2xl border border-slate-200 dark:border-[#263349] overflow-hidden shadow-sm flex flex-col justify-between transition-colors">
+            <div>
+              ${thumbSection}
+              <div class="p-3.5 space-y-1.5">
+                <div class="flex items-start justify-between gap-2">
+                  <h4 class="text-xs font-bold text-slate-900 dark:text-[#F1F5F9] truncate" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</h4>
+                  ${badgeHtml}
+                </div>
+                <p class="text-[11px] font-mono text-slate-500 dark:text-[#94A3B8] truncate">${escapeHtml(metaLine)}</p>
+              </div>
+            </div>
+            <div class="px-3.5 pb-3.5 pt-1 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                ${singleDownloadBtn}
+                ${useCompactCards ? `<button type="button" data-action="preview" data-id="${escapeHtml(item.id)}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#192232] dark:hover:bg-[#222F45] text-slate-700 dark:text-[#CBD5E1] text-xs font-semibold border border-slate-200 dark:border-[#263349] transition">Compare</button>` : ''}
+              </div>
+              <button type="button" data-action="remove" data-id="${escapeHtml(item.id)}" title="Remove from queue" aria-label="Remove ${escapeHtml(item.name)}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. PROPORTIONAL CANVAS FITTING, BATCH PROCESSING & ZIP EXPORT
+    // =========================================================================
+    function buildOutputFilename(item, ext) {
+      const rawBase = String(item.name || 'image').replace(/\.[^/.]+$/, '');
+      const cleanBase = sanitizeFilename(rawBase) || 'image';
+      const prefix = sanitizeFilename(el.filePrefix.value);
+      const suffix = sanitizeFilename(el.fileSuffix.value);
+      return `${prefix}${cleanBase}${suffix}.${ext}`;
+    }
+
+    function resolveTargetMime(item) {
+      const chosen = el.outputFormat.value;
+      if (chosen !== 'original') return chosen;
+      if (['image/jpeg', 'image/png', 'image/webp'].includes(item.mimeType)) {
+        return item.mimeType;
+      }
+      return 'image/png';
+    }
+
+    async function processSingleImage(item, targetW, targetH) {
+      const img = await new Promise((resolve, reject) => {
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.onerror = () => reject(new Error(`Failed to load ${item.name}`));
+        im.src = item.origUrl;
+      });
+
+      const canvas = document.createElement('canvas');
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+
+      const mimeType = resolveTargetMime(item);
+      const isTransparent = state.backgroundColor === 'transparent';
+
+      if (mimeType === 'image/jpeg') {
+        ctx.fillStyle = isTransparent ? '#FFFFFF' : state.backgroundColor;
+        ctx.fillRect(0, 0, targetW, targetH);
+      } else if (!isTransparent) {
+        ctx.fillStyle = state.backgroundColor;
+        ctx.fillRect(0, 0, targetW, targetH);
+      }
+
+      const scale = Math.min(targetW / item.origWidth, targetH / item.origHeight);
+      const drawW = Math.max(1, Math.round(item.origWidth * scale));
+      const drawH = Math.max(1, Math.round(item.origHeight * scale));
+      const offsetX = Math.round((targetW - drawW) / 2);
+      const offsetY = Math.round((targetH - drawH) / 2);
+
+      ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+
+      const qualityDecimal = Math.min(1, Math.max(0.01, (Number(el.qualitySlider.value) || 100) / 100));
+      const blob = await new Promise((resolve) => {
+        if (mimeType === 'image/png') {
+          canvas.toBlob(resolve, 'image/png');
+        } else {
+          canvas.toBlob(resolve, mimeType, qualityDecimal);
+        }
+      });
+
+      if (!blob) {
+        throw new Error(`Canvas export failed for ${item.name}`);
+      }
+
+      if (item.processedUrl) {
+        URL.revokeObjectURL(item.processedUrl);
+      }
+
+      const ext = getExtensionForMime(mimeType, item.name);
+      item.processedBlob = blob;
+      item.processedUrl = URL.createObjectURL(blob);
+      item.processedSize = blob.size;
+      item.processedWidth = targetW;
+      item.processedHeight = targetH;
+      item.outputName = buildOutputFilename(item, ext);
+      item.status = 'done';
+    }
+
+    async function processImages(targetItems = null) {
+      if (state.isProcessing) return;
+
+      const targetW = Math.min(20000, Math.max(1, Math.round(Number(el.inputWidth.value) || 1500)));
+      const targetH = Math.min(20000, Math.max(1, Math.round(Number(el.inputHeight.value) || 1500)));
+      el.inputWidth.value = String(targetW);
+      el.inputHeight.value = String(targetH);
+
+      const queueToRun = Array.isArray(targetItems) && targetItems.length > 0
+        ? targetItems
+        : state.images;
+
+      if (!queueToRun.length) return;
+
+      state.isProcessing = true;
+      state.lastZipBlob = null;
+      el.zipStatusBox.classList.add('hidden');
+      el.processAllBtn.disabled = true;
+      el.downloadZipBtn.disabled = true;
+      el.progressWrapper.classList.remove('hidden');
+
+      let succeeded = 0;
+      let failed = 0;
+
+      try {
+        for (let i = 0; i < queueToRun.length; i++) {
+          const item = queueToRun[i];
+          const pct = Math.round(((i + 1) / queueToRun.length) * 100);
+          el.progressText.textContent = `Processing ${i + 1} of ${queueToRun.length}: ${item.name}`;
+          el.progressPercent.textContent = `${pct}%`;
+          el.progressBar.style.width = `${pct}%`;
+
+          try {
+            await processSingleImage(item, targetW, targetH);
+            succeeded += 1;
+          } catch (err) {
+            item.status = 'error';
+            failed += 1;
+          }
+
+          if (i % 6 === 0 || i === queueToRun.length - 1) {
+            await new Promise((r) => setTimeout(r, 0));
+          }
+        }
+
+        if (failed === 0) {
+          showToast(`Processed ${succeeded} image${succeeded === 1 ? '' : 's'} at ${targetW}×${targetH} px.`, 'success');
+        } else {
+          showToast(`Processed ${succeeded} image${succeeded === 1 ? '' : 's'}, ${failed} failed.`, 'error');
+        }
+      } finally {
+        state.isProcessing = false;
+        el.processAllBtn.disabled = state.images.length === 0;
+        renderQueue();
+        setTimeout(() => {
+          el.progressWrapper.classList.add('hidden');
+          el.progressBar.style.width = '0%';
+        }, 900);
+      }
+    }
+
+    function deduplicateOutputNames(items) {
+      const seen = new Map();
+      return items.map((item) => {
+        const baseName = item.outputName || sanitizeFilename(item.name) || 'image.jpg';
+        const dotIdx = baseName.lastIndexOf('.');
+        const stem = dotIdx > 0 ? baseName.slice(0, dotIdx) : baseName;
+        const ext = dotIdx > 0 ? baseName.slice(dotIdx) : '';
+
+        const count = seen.get(baseName.toLowerCase()) || 0;
+        seen.set(baseName.toLowerCase(), count + 1);
+
+        const finalName = count === 0 ? baseName : `${stem}-${count + 1}${ext}`;
+        return { name: finalName, blob: item.processedBlob };
+      });
+    }
+
+    async function buildAndDownloadZip() {
+      const readyItems = state.images.filter((it) => it.status === 'done' && it.processedBlob);
+      if (!readyItems.length || state.isProcessing) {
+        showToast('Process images before downloading a ZIP archive.', 'info');
+        return;
+      }
+
+      state.isProcessing = true;
+      el.downloadZipBtn.disabled = true;
+      el.zipBtnLabel.textContent = 'Building ZIP...';
+
+      try {
+        const zipEntries = deduplicateOutputNames(readyItems);
+        let zipBlob = null;
+        let engineLabel = 'PureZipBuilder';
+
+        if (typeof window.JSZip === 'function') {
+          try {
+            const zip = new window.JSZip();
+            for (const entry of zipEntries) {
+              zip.file(entry.name, entry.blob);
+            }
+            zipBlob = await zip.generateAsync({ type: 'blob' });
+            engineLabel = 'JSZip';
+          } catch (jszipErr) {
+            zipBlob = await PureZipBuilder.createZipBlob(zipEntries);
+            engineLabel = 'PureZipBuilder fallback';
+          }
+        } else {
+          zipBlob = await PureZipBuilder.createZipBlob(zipEntries);
+        }
+
+        state.lastZipBlob = zipBlob;
+        const zipFilename = `fitmypix-${el.inputWidth.value}x${el.inputHeight.value}-${readyItems.length}files.zip`;
+        triggerBlobDownload(zipBlob, zipFilename);
+
+        el.zipStatusBox.classList.remove('hidden');
+        el.zipStatusText.textContent = `${zipFilename} (${engineLabel})`;
+        el.zipSizeText.textContent = formatBytes(zipBlob.size);
+        showToast(`Downloaded ${zipFilename} (${formatBytes(zipBlob.size)}).`, 'success');
+      } catch (err) {
+        showToast('ZIP generation failed. Use "Download files individually" below.', 'error');
+        el.zipStatusBox.classList.remove('hidden');
+        el.zipStatusText.textContent = 'ZIP error — fallback available';
+        el.zipSizeText.textContent = '';
+      } finally {
+        state.isProcessing = false;
+        renderQueue();
+      }
+    }
+
+    function downloadAllIndividually() {
+      const readyItems = state.images.filter((it) => it.status === 'done' && it.processedBlob);
+      if (!readyItems.length) return;
+      const entries = deduplicateOutputNames(readyItems);
+      entries.forEach((entry, idx) => {
+        setTimeout(() => {
+          triggerBlobDownload(entry.blob, entry.name);
+        }, idx * 140);
+      });
+      showToast(`Started individual download for ${entries.length} files.`, 'info');
+    }
+
+    // =========================================================================
+    // 7. BEFORE / AFTER PREVIEW MODAL & EVENT WIRING
+    // =========================================================================
+    function openPreviewModal(id) {
+      const item = state.images.find((x) => x.id === id);
+      if (!item) return;
+
+      state.modalImageId = id;
+      el.modalTitle.textContent = item.name;
+      el.modalSubtitle.textContent = item.status === 'done'
+        ? `Output: ${item.outputName} (${item.processedWidth}×${item.processedHeight})`
+        : 'Not processed yet — click Process All Images to generate fitted output.';
+
+      el.modalOrigMeta.textContent = `${item.origWidth}×${item.origHeight} • ${formatBytes(item.origSize)}`;
+      el.modalOrigImg.src = item.origUrl;
+
+      if (item.status === 'done' && item.processedUrl) {
+        el.modalProcMeta.textContent = `${item.processedWidth}×${item.processedHeight} • ${formatBytes(item.processedSize)}`;
+        el.modalProcImg.src = item.processedUrl;
+        el.modalDownloadBtn.disabled = false;
+      } else {
+        el.modalProcMeta.textContent = 'Pending';
+        el.modalProcImg.src = item.origUrl;
+        el.modalDownloadBtn.disabled = true;
+      }
+
+      el.previewModal.classList.remove('hidden');
+      el.previewModal.classList.add('flex');
+    }
+
+    function closePreviewModal() {
+      el.previewModal.classList.add('hidden');
+      el.previewModal.classList.remove('flex');
+      state.modalImageId = null;
+    }
+
+    el.closeModalBtn.addEventListener('click', closePreviewModal);
+    el.previewModal.addEventListener('click', (e) => {
+      if (e.target === el.previewModal) {
+        closePreviewModal();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !el.previewModal.classList.contains('hidden')) {
+        closePreviewModal();
+      }
+    });
+
+    el.modalDownloadBtn.addEventListener('click', () => {
+      if (!state.modalImageId) return;
+      const item = state.images.find((x) => x.id === state.modalImageId);
+      if (item && item.processedBlob) {
+        triggerBlobDownload(item.processedBlob, item.outputName || item.name);
+      }
+    });
+
+    // Dropzone & File Picker Events
+    el.browseBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      el.fileInput.click();
+    });
+
+    el.browseFolderBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      el.folderInput.click();
+    });
+
+    el.loadSamplesBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      generateSampleImages();
+    });
+
+    el.dropZone.addEventListener('click', () => {
+      el.fileInput.click();
+    });
+
+    el.dropZone.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        el.fileInput.click();
+      }
+    });
+
+    ['dragenter', 'dragover'].forEach((evtName) => {
+      el.dropZone.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        el.dropZone.classList.add('border-brand-500', 'dark:border-[#4F7CFF]', 'bg-brand-50/40', 'dark:bg-[#192232]');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach((evtName) => {
+      el.dropZone.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        el.dropZone.classList.remove('border-brand-500', 'dark:border-[#4F7CFF]', 'bg-brand-50/40', 'dark:bg-[#192232]');
+      });
+    });
+
+    el.dropZone.addEventListener('drop', (e) => {
+      if (e.dataTransfer && e.dataTransfer.files) {
+        handleIncomingFiles(e.dataTransfer.files);
+      }
+    });
+
+    el.fileInput.addEventListener('change', (e) => {
+      if (e.target.files) {
+        handleIncomingFiles(e.target.files);
+      }
+      e.target.value = '';
+    });
+
+    el.folderInput.addEventListener('change', (e) => {
+      if (e.target.files) {
+        handleIncomingFiles(e.target.files);
+      }
+      e.target.value = '';
+    });
+
+    el.clearAllBtn.addEventListener('click', clearAllImages);
+    el.processAllBtn.addEventListener('click', () => processImages(null));
+    el.downloadZipBtn.addEventListener('click', buildAndDownloadZip);
+    el.fallbackSingleDownloadBtn.addEventListener('click', downloadAllIndividually);
+
+    el.imageGrid.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+      if (!id) return;
+
+      if (action === 'preview') {
+        openPreviewModal(id);
+      } else if (action === 'remove') {
+        removeImageById(id);
+      } else if (action === 'download-one') {
+        const item = state.images.find((x) => x.id === id);
+        if (item && item.processedBlob) {
+          triggerBlobDownload(item.processedBlob, item.outputName || item.name);
+        }
+      } else if (action === 'process-one') {
+        const item = state.images.find((x) => x.id === id);
+        if (item) {
+          processImages([item]);
+        }
+      }
+    });
+
+    // Initial UI sync
+    updateQualityLabel();
+    renderQueue();
+  </script>
+</body>
+</html>
