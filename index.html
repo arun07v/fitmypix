@@ -113,9 +113,8 @@
   <!-- Top Navigation Header -->
   <header class="sticky top-0 z-30 bg-white/95 dark:bg-[#131A26]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#263349] transition-colors">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 min-h-20 flex items-center justify-between gap-4">
-      <!-- Brand Logo, Name & Tagline -->
-      <a href="#app-workspace" class="flex items-center gap-3 select-none shrink-0">
-        <svg class="w-12 h-10 shrink-0" viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <a href="#app-workspace" class="flex items-center gap-3 select-none shrink-0 cursor-pointer">
+        <svg class="w-12 h-10 shrink-0" width="48" height="40" viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <path d="M18 11.5C22.5 5.5 31.5 5.5 36.2 11" stroke="#6366F1" stroke-width="2.4" stroke-linecap="round" />
           <path d="M32.5 11.5H36.8V7.2" stroke="#6366F1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
           <rect class="logo-frame-left" x="5" y="15" width="22" height="25" rx="5.5" stroke-width="2.6" />
@@ -133,7 +132,6 @@
         </div>
       </a>
 
-      <!-- Center Navigation Links (Desktop) -->
       <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-[#192232] p-1 rounded-xl border border-slate-200 dark:border-[#263349]">
         <a href="#app-workspace" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-800 dark:text-[#F1F5F9] bg-white dark:bg-[#131A26] shadow-2xs transition">
           Resizer App
@@ -146,7 +144,6 @@
         </a>
       </nav>
 
-      <!-- Right Actions: Privacy Badge, Theme Toggle & Share -->
       <div class="flex items-center gap-2 sm:gap-3">
         <span class="hidden xl:inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/70 px-3 py-1.5 rounded-full border border-emerald-200 dark:border-emerald-800/70">
           <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -155,7 +152,7 @@
           100% Local Browser App
         </span>
 
-        <button id="themeToggleBtn" type="button" aria-label="Toggle color theme" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-[#263349] hover:border-slate-300 dark:hover:border-[#4F7CFF] bg-white dark:bg-[#192232] text-slate-700 dark:text-[#F1F5F9] hover:bg-slate-100 dark:hover:bg-[#1F2A3E] text-xs font-semibold transition">
+        <button id="themeToggleBtn" type="button" aria-label="Toggle color theme" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-[#263349] hover:border-slate-300 dark:hover:border-[#4F7CFF] bg-white dark:bg-[#192232] text-slate-700 dark:text-[#F1F5F9] hover:bg-slate-100 dark:hover:bg-[#1F2A3E] text-xs font-semibold transition cursor-pointer">
           <svg id="sunIcon" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="4" />
             <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
@@ -167,7 +164,7 @@
           <span class="hidden sm:dark:inline">Light</span>
         </button>
 
-        <button id="shareAppBtn" type="button" title="Copy app link to clipboard" aria-label="Copy app link" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-xs transition">
+        <button id="shareAppBtn" type="button" title="Copy app link to clipboard" aria-label="Copy app link" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-xs transition cursor-pointer">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
           </svg>
@@ -198,13 +195,13 @@
             Batch resize &amp; convert JPG, PNG, WebP, GIF, and BMP files or folders
           </p>
           <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5">
-            <button id="browseBtn" type="button" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+            <button id="browseBtn" type="button" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
               Select Images
             </button>
-            <button id="browseFolderBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#192232] dark:hover:bg-[#222F45] text-slate-700 dark:text-[#F1F5F9] text-xs sm:text-sm font-medium border border-slate-200 dark:border-[#263349] hover:border-slate-300 dark:hover:border-[#4F7CFF] transition">
+            <button id="browseFolderBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#192232] dark:hover:bg-[#222F45] text-slate-700 dark:text-[#F1F5F9] text-xs sm:text-sm font-medium border border-slate-200 dark:border-[#263349] hover:border-slate-300 dark:hover:border-[#4F7CFF] transition cursor-pointer">
               Select Folder
             </button>
-            <button id="loadSamplesBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#192232] dark:hover:bg-[#222F45] text-slate-700 dark:text-[#F1F5F9] text-xs sm:text-sm font-medium border border-slate-200 dark:border-[#263349] hover:border-slate-300 dark:hover:border-[#4F7CFF] transition">
+            <button id="loadSamplesBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#192232] dark:hover:bg-[#222F45] text-slate-700 dark:text-[#F1F5F9] text-xs sm:text-sm font-medium border border-slate-200 dark:border-[#263349] hover:border-slate-300 dark:hover:border-[#4F7CFF] transition cursor-pointer">
               Load Sample Images (4)
             </button>
           </div>
@@ -229,13 +226,13 @@
             <span id="statSavingsBadge" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/80"></span>
           </div>
         </div>
-        <button id="clearAllBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/60 border border-rose-200 dark:border-rose-800/70 transition">
+        <button id="clearAllBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/60 border border-rose-200 dark:border-rose-800/70 transition cursor-pointer">
           Clear All
         </button>
       </div>
     </section>
 
-    <!-- Main 2-Column Interactive Workspace: Settings Panel + Image Queue Grid -->
+    <!-- Main 2-Column Interactive Workspace -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
       <!-- Left Column: Resize, Compression & Output Settings -->
@@ -247,7 +244,7 @@
             </svg>
             Resize &amp; Export Settings
           </h2>
-          <button id="resetSettingsBtn" type="button" class="text-xs font-medium text-slate-500 hover:text-brand-600 dark:text-[#94A3B8] dark:hover:text-indigo-300 transition">
+          <button id="resetSettingsBtn" type="button" class="text-xs font-medium text-slate-500 hover:text-brand-600 dark:text-[#94A3B8] dark:hover:text-indigo-300 transition cursor-pointer">
             Reset
           </button>
         </div>
@@ -259,7 +256,7 @@
               1. Output Canvas Size (px)
             </label>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button id="autoFillDimsBtn" type="button" title="Auto-fill width and height from loaded images" class="px-2 py-0.5 rounded-md bg-brand-50 hover:bg-brand-100 dark:bg-indigo-950/80 dark:hover:bg-indigo-900/80 text-brand-700 dark:text-indigo-200 text-[10px] font-semibold border border-brand-200/80 dark:border-indigo-800/80 transition">
+              <button id="autoFillDimsBtn" type="button" title="Auto-fill width and height from loaded images" class="px-2 py-0.5 rounded-md bg-brand-50 hover:bg-brand-100 dark:bg-indigo-950/80 dark:hover:bg-indigo-900/80 text-brand-700 dark:text-indigo-200 text-[10px] font-semibold border border-brand-200/80 dark:border-indigo-800/80 transition cursor-pointer">
                 Auto-Fill
               </button>
               <span class="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 text-[10px] font-semibold border border-emerald-200/80 dark:border-emerald-800/80">
@@ -274,7 +271,7 @@
               <input id="inputWidth" type="number" min="1" max="20000" value="1500" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#263349] bg-slate-50 dark:bg-[#192232] text-slate-900 dark:text-[#F1F5F9] text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500 dark:focus:border-[#4F7CFF]" />
             </div>
             <div class="col-span-1 flex justify-center pb-1.5">
-              <button id="swapDimsBtn" type="button" title="Swap Width and Height" aria-label="Swap Width and Height" class="p-1.5 rounded-lg bg-slate-100 text-slate-600 dark:bg-[#192232] dark:text-[#CBD5E1] border border-slate-200 dark:border-[#263349] hover:border-brand-500 dark:hover:border-[#4F7CFF] hover:text-brand-600 dark:hover:text-white transition">
+              <button id="swapDimsBtn" type="button" title="Swap Width and Height" aria-label="Swap Width and Height" class="p-1.5 rounded-lg bg-slate-100 text-slate-600 dark:bg-[#192232] dark:text-[#CBD5E1] border border-slate-200 dark:border-[#263349] hover:border-brand-500 dark:hover:border-[#4F7CFF] hover:text-brand-600 dark:hover:text-white transition cursor-pointer">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
                 </svg>
@@ -286,13 +283,12 @@
             </div>
           </div>
 
-          <!-- Quick Dimension Presets -->
           <div class="flex flex-wrap gap-1.5 pt-0.5">
-            <button type="button" data-w="1500" data-h="1500" class="dim-preset px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-brand-500 dark:border-[#4F7CFF] bg-brand-50 text-brand-700 dark:bg-indigo-950/80 dark:text-indigo-200 transition">1500×1500</button>
-            <button type="button" data-w="1080" data-h="1080" class="dim-preset px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-200 dark:border-[#263349] bg-slate-50 dark:bg-[#192232] text-slate-600 dark:text-[#CBD5E1] hover:border-brand-400 dark:hover:border-[#4F7CFF] hover:text-slate-900 dark:hover:text-[#F1F5F9] transition">1080×1080</button>
-            <button type="button" data-w="1080" data-h="1920" class="dim-preset px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-200 dark:border-[#263349] bg-slate-50 dark:bg-[#192232] text-slate-600 dark:text-[#CBD5E1] hover:border-brand-400 dark:hover:border-[#4F7CFF] hover:text-slate-900 dark:hover:text-[#F1F5F9] transition">1080×1920</button>
-            <button type="button" data-w="1920" data-h="1080" class="dim-preset px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-200 dark:border-[#263349] bg-slate-50 dark:bg-[#192232] text-slate-600 dark:text-[#CBD5E1] hover:border-brand-400 dark:hover:border-[#4F7CFF] hover:text-slate-900 dark:hover:text-[#F1F5F9] transition">1920×1080</button>
-            <button type="button" data-w="1000" data-h="1000" class="dim-preset px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-200 dark:border-[#263349] bg-slate-50 dark:bg-[#192232] text-slate-600 dark:text-[#CBD5E1] hover:border-brand-400 dark:hover:border-[#4F7CFF] hover:text-slate-900 dark:hover:text-[#F1F5F9] transition">1000×1000</button>
+            <button type="button" data-w="1500" data-h="1500" class="dim-preset px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-brand-500 dark:border-[#4F7CFF] bg-brand-50 text-brand-700 dark:bg-indigo-950/80 dark:text-indigo-200 transition cursor-pointer">1500×1500</button>
+            <button type="button" data-w="1080" data-h="1080" class="dim-preset px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-200 dark:border-[#263349] bg-slate-50 dark:bg-[#192232] text-slate-600 dark:text-[#CBD5E1] hover:border-brand-400 dark:hover:border-[#4F7CFF] hover:text-slate-900 dark:hover:text-[#F1F5F9] transition cursor-pointer">1080×1080</button>
+            <button type="button" data-w="1080" data-h="1920" class="dim-preset px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-200 dark:border-[#263349] bg-slate-50 dark:bg-[#192232] text-slate-600 dark:text-[#CBD5E1] hover:border-brand-400 dark:hover:border-[#4F7CFF] hover:text-slate-900 dark:hover:text-[#F1F5F9] transition cursor-pointer">1080×1920</button>
+            <button type="button" data-w="1920" data-h="1080" class="dim-preset px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-200 dark:border-[#263349] bg-slate-50 dark:bg-[#192232] text-slate-600 dark:text-[#CBD5E1] hover:border-brand-400 dark:hover:border-[#4F7CFF] hover:text-slate-900 dark:hover:text-[#F1F5F9] transition cursor-pointer">1920×1080</button>
+            <button type="button" data-w="1000" data-h="1000" class="dim-preset px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-200 dark:border-[#263349] bg-slate-50 dark:bg-[#192232] text-slate-600 dark:text-[#CBD5E1] hover:border-brand-400 dark:hover:border-[#4F7CFF] hover:text-slate-900 dark:hover:text-[#F1F5F9] transition cursor-pointer">1000×1000</button>
           </div>
 
           <p class="text-[11px] text-slate-500 dark:text-[#94A3B8] leading-relaxed">
@@ -307,10 +303,10 @@
               2. Canvas Background Color
             </label>
             <div class="flex items-center gap-1.5">
-              <button type="button" data-bg="#FFFFFF" title="White (#FFFFFF)" class="bg-swatch w-5 h-5 rounded-md border border-slate-300 dark:border-[#475569] bg-white shadow-xs hover:scale-110 transition"></button>
-              <button type="button" data-bg="#000000" title="Black (#000000)" class="bg-swatch w-5 h-5 rounded-md border border-slate-600 dark:border-[#475569] bg-black shadow-xs hover:scale-110 transition"></button>
-              <button type="button" data-bg="#F8FAFC" title="Soft Slate (#F8FAFC)" class="bg-swatch w-5 h-5 rounded-md border border-slate-300 dark:border-[#475569] bg-slate-50 shadow-xs hover:scale-110 transition"></button>
-              <button id="transparentBgBtn" type="button" data-bg="transparent" title="Transparent (PNG / WebP)" class="bg-swatch px-1.5 h-5 rounded-md border border-slate-300 dark:border-[#475569] bg-slate-100 dark:bg-[#0B0F17] text-[10px] font-semibold text-slate-700 dark:text-[#CBD5E1] shadow-xs hover:scale-105 transition">Alpha</button>
+              <button type="button" data-bg="#FFFFFF" title="White (#FFFFFF)" class="bg-swatch w-5 h-5 rounded-md border border-slate-300 dark:border-[#475569] bg-white shadow-xs hover:scale-110 transition cursor-pointer"></button>
+              <button type="button" data-bg="#000000" title="Black (#000000)" class="bg-swatch w-5 h-5 rounded-md border border-slate-600 dark:border-[#475569] bg-black shadow-xs hover:scale-110 transition cursor-pointer"></button>
+              <button type="button" data-bg="#F8FAFC" title="Soft Slate (#F8FAFC)" class="bg-swatch w-5 h-5 rounded-md border border-slate-300 dark:border-[#475569] bg-slate-50 shadow-xs hover:scale-110 transition cursor-pointer"></button>
+              <button id="transparentBgBtn" type="button" data-bg="transparent" title="Transparent (PNG / WebP)" class="bg-swatch px-1.5 h-5 rounded-md border border-slate-300 dark:border-[#475569] bg-slate-100 dark:bg-[#0B0F17] text-[10px] font-semibold text-slate-700 dark:text-[#CBD5E1] shadow-xs hover:scale-105 transition cursor-pointer">Alpha</button>
             </div>
           </div>
           <div class="flex items-center gap-2.5">
@@ -368,8 +364,8 @@
 
         <!-- Primary Action Buttons -->
         <div class="space-y-2.5 pt-2 border-t border-slate-100 dark:border-[#263349]">
-          <button id="processAllBtn" type="button" disabled class="w-full py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:bg-slate-200 dark:disabled:bg-[#192232] disabled:text-slate-400 dark:disabled:text-[#64748B] disabled:border disabled:border-slate-200 dark:disabled:border-[#263349] text-white font-semibold text-sm shadow-md shadow-brand-600/20 disabled:shadow-none transition flex items-center justify-center gap-2">
-            <svg class="w-5 h-4 shrink-0" viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <button id="processAllBtn" type="button" disabled class="w-full py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:bg-slate-200 dark:disabled:bg-[#192232] disabled:text-slate-400 dark:disabled:text-[#64748B] disabled:border disabled:border-slate-200 dark:disabled:border-[#263349] text-white font-semibold text-sm shadow-md shadow-brand-600/20 disabled:shadow-none transition flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed">
+            <svg class="w-5 h-4 shrink-0" width="20" height="16" viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <path d="M18 11.5C22.5 5.5 31.5 5.5 36.2 11" stroke="#C7D2FE" stroke-width="3" stroke-linecap="round" />
               <path d="M32.5 11.5H36.8V7.2" stroke="#C7D2FE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
               <rect x="5" y="15" width="22" height="25" rx="5.5" stroke="#E0E7FF" fill="rgba(255,255,255,0.12)" stroke-width="3" />
@@ -380,7 +376,6 @@
             <span id="processBtnLabel">Process All Images</span>
           </button>
 
-          <!-- Progress Bar -->
           <div id="progressWrapper" class="hidden space-y-1">
             <div class="flex justify-between text-[11px] font-medium text-slate-500 dark:text-[#94A3B8]">
               <span id="progressText">Processing...</span>
@@ -391,15 +386,13 @@
             </div>
           </div>
 
-          <!-- Reliable Bulk ZIP Download CTA -->
-          <button id="downloadZipBtn" type="button" disabled class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 dark:disabled:bg-[#192232] disabled:text-slate-400 dark:disabled:text-[#64748B] disabled:border disabled:border-slate-200 dark:disabled:border-[#263349] text-white font-semibold text-sm shadow-md shadow-emerald-600/20 disabled:shadow-none transition flex items-center justify-center gap-2">
+          <button id="downloadZipBtn" type="button" disabled class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 dark:disabled:bg-[#192232] disabled:text-slate-400 dark:disabled:text-[#64748B] disabled:border disabled:border-slate-200 dark:disabled:border-[#263349] text-white font-semibold text-sm shadow-md shadow-emerald-600/20 disabled:shadow-none transition flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
             <span id="zipBtnLabel">Download All as ZIP (.zip)</span>
           </button>
 
-          <!-- ZIP Status & Individual Fallback Trigger -->
           <div id="zipStatusBox" class="hidden rounded-xl bg-slate-50 dark:bg-[#192232] border border-slate-200 dark:border-[#263349] p-3 text-xs space-y-1.5">
             <div class="flex items-center justify-between">
               <span id="zipStatusText" class="font-medium text-slate-700 dark:text-[#F1F5F9]">ZIP Ready</span>
@@ -407,7 +400,7 @@
             </div>
             <div class="flex items-center justify-between pt-1 border-t border-slate-200/70 dark:border-[#263349]">
               <span class="text-[11px] text-slate-500 dark:text-[#94A3B8]">Browser blocked ZIP?</span>
-              <button id="fallbackSingleDownloadBtn" type="button" class="text-[11px] font-semibold text-brand-600 dark:text-indigo-300 hover:underline">
+              <button id="fallbackSingleDownloadBtn" type="button" class="text-[11px] font-semibold text-brand-600 dark:text-indigo-300 hover:underline cursor-pointer">
                 Download files individually
               </button>
             </div>
@@ -538,7 +531,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-500 dark:text-[#94A3B8]">
       <div class="flex flex-col items-start">
         <div class="flex items-center gap-2.5 select-none">
-          <svg class="w-9 h-7 shrink-0" viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <svg class="w-9 h-7 shrink-0" width="36" height="28" viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M18 11.5C22.5 5.5 31.5 5.5 36.2 11" stroke="#6366F1" stroke-width="2.4" stroke-linecap="round" />
             <path d="M32.5 11.5H36.8V7.2" stroke="#6366F1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
             <rect class="logo-frame-left" x="5" y="15" width="22" height="25" rx="5.5" stroke-width="2.6" />
@@ -573,7 +566,7 @@
           <h3 id="modalTitle" class="text-base font-bold text-slate-900 dark:text-[#F1F5F9] truncate">Image Preview</h3>
           <p id="modalSubtitle" class="text-xs text-slate-500 dark:text-[#94A3B8] mt-0.5"></p>
         </div>
-        <button id="closeModalBtn" type="button" aria-label="Close preview modal" class="p-2 rounded-xl text-slate-500 dark:text-[#CBD5E1] hover:bg-slate-100 dark:hover:bg-[#192232] border border-transparent dark:hover:border-[#263349] transition">
+        <button id="closeModalBtn" type="button" aria-label="Close preview modal" class="p-2 rounded-xl text-slate-500 dark:text-[#CBD5E1] hover:bg-slate-100 dark:hover:bg-[#192232] border border-transparent dark:hover:border-[#263349] transition cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -603,7 +596,7 @@
       </div>
 
       <div class="px-5 py-3.5 border-t border-slate-200 dark:border-[#263349] flex items-center justify-end gap-3 bg-white dark:bg-[#131A26]">
-        <button id="modalDownloadBtn" type="button" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:bg-slate-200 dark:disabled:bg-[#192232] disabled:text-slate-400 dark:disabled:text-[#64748B] text-white text-xs font-semibold transition flex items-center gap-1.5">
+        <button id="modalDownloadBtn" type="button" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:bg-slate-200 dark:disabled:bg-[#192232] disabled:text-slate-400 dark:disabled:text-[#64748B] text-white text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
           </svg>
@@ -614,14 +607,6 @@
   </div>
 
   <script>
-    /**
-     * FitMyPix Web App — Client-Side Bulk Image Resizer, Converter & ZIP Packager
-     * Completely self-contained with balanced braces/tags and error handling.
-     */
-
-    // =========================================================================
-    // 1. PURE-JS ZERO-DEPENDENCY ZIP FALLBACK GENERATOR (PKZIP STORE + CRC32)
-    // =========================================================================
     const PureZipBuilder = (() => {
       const crcTable = new Uint32Array(256);
       for (let i = 0; i < 256; i++) {
@@ -733,9 +718,6 @@
       return { createZipBlob };
     })();
 
-    // =========================================================================
-    // 2. APPLICATION STATE & DOM REFERENCES
-    // =========================================================================
     const state = {
       images: [],
       backgroundColor: '#FFFFFF',
@@ -809,9 +791,6 @@
       modalDownloadBtn: document.getElementById('modalDownloadBtn')
     };
 
-    // =========================================================================
-    // 3. SHARED UTILITIES & TOAST NOTIFICATIONS
-    // =========================================================================
     function showToast(message, type = 'info') {
       if (!el.toastContainer) return;
 
@@ -896,9 +875,6 @@
       }
     }
 
-    // =========================================================================
-    // 4. THEME TOGGLE, SHARE LINK & SETTINGS CONTROLS
-    // =========================================================================
     function applyTheme(theme) {
       const root = document.documentElement;
       const isDark = theme === 'dark';
@@ -906,9 +882,7 @@
       root.classList.toggle('light', !isDark);
       try {
         localStorage.setItem('fitmypix_theme', isDark ? 'dark' : 'light');
-      } catch (e) {
-        // Ignore storage errors in restricted contexts
-      }
+      } catch (e) {}
     }
 
     (function initTheme() {
@@ -921,9 +895,7 @@
         if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
           applyTheme('dark');
         }
-      } catch (e) {
-        // Fallback to default light theme
-      }
+      } catch (e) {}
     })();
 
     el.themeToggleBtn.addEventListener('click', () => {
@@ -931,21 +903,33 @@
       applyTheme(currentlyDark ? 'light' : 'dark');
     });
 
-    el.shareAppBtn.addEventListener('click', () => {
-      try {
-        const shareUrl = window.location.href || '';
-        const isLocalFile = shareUrl.startsWith('file://');
+    el.shareAppBtn.addEventListener('click', async () => {
+      const shareUrl = window.location.href || '';
+      const isLocalFile = shareUrl.startsWith('file://');
+      let copied = false;
 
-        const tempInput = document.createElement('textarea');
-        tempInput.value = shareUrl;
-        tempInput.setAttribute('readonly', '');
-        tempInput.style.position = 'fixed';
-        tempInput.style.opacity = '0';
-        document.body.appendChild(tempInput);
-        tempInput.select();
-        document.execCommand('copy');
-        document.body.removeChild(tempInput);
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+          copied = true;
+        } catch (err) {}
+      }
 
+      if (!copied) {
+        try {
+          const tempInput = document.createElement('textarea');
+          tempInput.value = shareUrl;
+          tempInput.setAttribute('readonly', '');
+          tempInput.style.position = 'fixed';
+          tempInput.style.opacity = '0';
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          copied = document.execCommand('copy');
+          document.body.removeChild(tempInput);
+        } catch (err) {}
+      }
+
+      if (copied) {
         if (el.shareAppLabel) {
           const prevText = el.shareAppLabel.textContent;
           el.shareAppLabel.textContent = 'Copied';
@@ -953,13 +937,13 @@
             el.shareAppLabel.textContent = prevText || 'Share';
           }, 1800);
         }
-
-        if (isLocalFile) {
-          showToast('Copied local file path. Host on GitHub Pages for a public share link.', 'info');
-        } else {
-          showToast('App link copied to clipboard.', 'success');
-        }
-      } catch (err) {
+        showToast(
+          isLocalFile
+            ? 'Copied local file path. Host on GitHub Pages for a public share link.'
+            : 'App link copied to clipboard.',
+          isLocalFile ? 'info' : 'success'
+        );
+      } else {
         showToast('Unable to copy link automatically. Copy it from your address bar.', 'error');
       }
     });
@@ -970,8 +954,8 @@
         const ph = Number(btn.dataset.h);
         const active = pw === w && ph === h;
         btn.className = active
-          ? 'dim-preset px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-brand-500 dark:border-[#4F7CFF] bg-brand-50 text-brand-700 dark:bg-indigo-950/80 dark:text-indigo-200 transition'
-          : 'dim-preset px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-200 dark:border-[#263349] bg-slate-50 dark:bg-[#192232] text-slate-600 dark:text-[#CBD5E1] hover:border-brand-400 dark:hover:border-[#4F7CFF] hover:text-slate-900 dark:hover:text-[#F1F5F9] transition';
+          ? 'dim-preset px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-brand-500 dark:border-[#4F7CFF] bg-brand-50 text-brand-700 dark:bg-indigo-950/80 dark:text-indigo-200 transition cursor-pointer'
+          : 'dim-preset px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-200 dark:border-[#263349] bg-slate-50 dark:bg-[#192232] text-slate-600 dark:text-[#CBD5E1] hover:border-brand-400 dark:hover:border-[#4F7CFF] hover:text-slate-900 dark:hover:text-[#F1F5F9] transition cursor-pointer';
       });
     }
 
@@ -1117,9 +1101,6 @@
       showToast('Settings reset to defaults.', 'info');
     });
 
-    // =========================================================================
-    // 5. IMAGE INGESTION, SAMPLE GENERATOR & QUEUE RENDERING
-    // =========================================================================
     function createCompactThumbnail(imgElement) {
       try {
         const maxEdge = PERFORMANCE_LIMITS.maxThumbEdgePx;
@@ -1375,16 +1356,16 @@
              </div>`
           : `<div class="relative aspect-square bg-slate-100 dark:bg-[#0B0F17] checkerboard-bg overflow-hidden flex items-center justify-center border-b border-slate-100 dark:border-[#263349]">
                <img src="${escapeHtml(previewSrc)}" alt="${escapeHtml(item.name)}" loading="lazy" class="w-full h-full object-contain p-2" />
-               <button type="button" data-action="preview" data-id="${escapeHtml(item.id)}" title="Compare Original vs Output" class="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-slate-900/80 hover:bg-slate-900 text-white text-[11px] font-semibold backdrop-blur-xs transition">
+               <button type="button" data-action="preview" data-id="${escapeHtml(item.id)}" title="Compare Original vs Output" class="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-slate-900/80 hover:bg-slate-900 text-white text-[11px] font-semibold backdrop-blur-xs transition cursor-pointer">
                  Compare
                </button>
              </div>`;
 
         const singleDownloadBtn = item.status === 'done' && item.processedBlob
-          ? `<button type="button" data-action="download-one" data-id="${escapeHtml(item.id)}" class="px-2.5 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 dark:bg-indigo-950/80 dark:hover:bg-indigo-900/80 text-brand-700 dark:text-indigo-200 text-xs font-semibold border border-brand-200/80 dark:border-indigo-800/80 transition">
+          ? `<button type="button" data-action="download-one" data-id="${escapeHtml(item.id)}" class="px-2.5 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 dark:bg-indigo-950/80 dark:hover:bg-indigo-900/80 text-brand-700 dark:text-indigo-200 text-xs font-semibold border border-brand-200/80 dark:border-indigo-800/80 transition cursor-pointer">
                Download
              </button>`
-          : `<button type="button" data-action="process-one" data-id="${escapeHtml(item.id)}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#192232] dark:hover:bg-[#222F45] text-slate-700 dark:text-[#CBD5E1] text-xs font-semibold border border-slate-200 dark:border-[#263349] transition">
+          : `<button type="button" data-action="process-one" data-id="${escapeHtml(item.id)}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#192232] dark:hover:bg-[#222F45] text-slate-700 dark:text-[#CBD5E1] text-xs font-semibold border border-slate-200 dark:border-[#263349] transition cursor-pointer">
                Fit Image
              </button>`;
 
@@ -1403,9 +1384,9 @@
             <div class="px-3.5 pb-3.5 pt-1 flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5">
                 ${singleDownloadBtn}
-                ${useCompactCards ? `<button type="button" data-action="preview" data-id="${escapeHtml(item.id)}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#192232] dark:hover:bg-[#222F45] text-slate-700 dark:text-[#CBD5E1] text-xs font-semibold border border-slate-200 dark:border-[#263349] transition">Compare</button>` : ''}
+                ${useCompactCards ? `<button type="button" data-action="preview" data-id="${escapeHtml(item.id)}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#192232] dark:hover:bg-[#222F45] text-slate-700 dark:text-[#CBD5E1] text-xs font-semibold border border-slate-200 dark:border-[#263349] transition cursor-pointer">Compare</button>` : ''}
               </div>
-              <button type="button" data-action="remove" data-id="${escapeHtml(item.id)}" title="Remove from queue" aria-label="Remove ${escapeHtml(item.name)}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition">
+              <button type="button" data-action="remove" data-id="${escapeHtml(item.id)}" title="Remove from queue" aria-label="Remove ${escapeHtml(item.name)}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition cursor-pointer">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                 </svg>
@@ -1416,9 +1397,6 @@
       }).join('');
     }
 
-    // =========================================================================
-    // 6. PROPORTIONAL CANVAS FITTING, BATCH PROCESSING & ZIP EXPORT
-    // =========================================================================
     function buildOutputFilename(item, ext) {
       const rawBase = String(item.name || 'image').replace(/\.[^/.]+$/, '');
       const cleanBase = sanitizeFilename(rawBase) || 'image';
@@ -1637,9 +1615,6 @@
       showToast(`Started individual download for ${entries.length} files.`, 'info');
     }
 
-    // =========================================================================
-    // 7. BEFORE / AFTER PREVIEW MODAL & EVENT WIRING
-    // =========================================================================
     function openPreviewModal(id) {
       const item = state.images.find((x) => x.id === id);
       if (!item) return;
@@ -1694,7 +1669,6 @@
       }
     });
 
-    // Dropzone & File Picker Events
     el.browseBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       el.fileInput.click();
@@ -1710,7 +1684,8 @@
       generateSampleImages();
     });
 
-    el.dropZone.addEventListener('click', () => {
+    el.dropZone.addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
       el.fileInput.click();
     });
 
@@ -1784,7 +1759,6 @@
       }
     });
 
-    // Initial UI sync
     updateQualityLabel();
     renderQueue();
   </script>
